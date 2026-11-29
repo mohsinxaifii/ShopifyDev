@@ -20,10 +20,8 @@
     endif
   endif
   assign org_id = site_url | append: '#organization'
-  comment
-    The theme's logo setting, else the one in Shopify admin > Settings >
-    Brand. With neither, the logo is left out rather than guessed.
-  endcomment
+  # The theme's logo setting, else the one in Shopify admin > Settings >
+  # Brand. With neither, the logo is left out rather than guessed.
   assign org_logo_image = settings.logo | default: shop.brand.logo
   if org_logo_image
     assign org_logo = org_logo_image | image_url: width: 600 | prepend: 'https:'
