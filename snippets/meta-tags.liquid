@@ -38,37 +38,101 @@
   content="{{ og_description | escape }}"
 >
 
-{%- if page_image -%}
+{%- liquid
+  comment
+    Link previews (WhatsApp, Facebook, Pinterest, X): the page's own image,
+    else the fallback in theme settings > SEO & sharing. Always https and at
+    most 1200 px wide - WhatsApp skips large files and plain-http images.
+  endcomment
+  assign share_image = page_image | default: settings.seo_share_image
+  if share_image
+    assign share_width = share_image.width
+    assign share_height = share_image.height
+    if share_width > 1200
+      assign share_height = share_image.height | times: 1200 | divided_by: share_image.width
+      assign share_width = 1200
+    endif
+    assign share_url = share_image | image_url: width: 1200 | prepend: 'https:'
+  endif
+-%}
+
+{%- if share_image -%}
   <meta
     property="og:image"
-    content="http:{{ page_image | image_url }}"
+    content="{{ share_url }}"
   >
   <meta
     property="og:image:secure_url"
-    content="https:{{ page_image | image_url }}"
+    content="{{ share_url }}"
   >
   <meta
     property="og:image:width"
-    content="{{ page_image.width }}"
+    content="{{ share_width }}"
   >
   <meta
     property="og:image:height"
-    content="{{ page_image.height }}"
+    content="{{ share_height }}"
+  >
+  <meta
+    property="og:image:alt"
+    content="{{ share_image.alt | default: og_title | escape }}"
   >
 {%- endif -%}
 
 {%- if request.page_type == 'product' -%}
+  {%- liquid
+    comment
+      Shopify's own product markup (a ProductGroup with every variant's price,
+      stock and SKU), plus the Judge.me star rating where the product has
+      reviews - Judge.me keeps it in Shopify's standard reviews.rating /
+      reviews.rating_count fields. That is what lets Google show stars under
+      the result. Added inside the same object, so it stays one product.
+    endcomment
+    assign product_schema = product | structured_data | strip
+    assign review_rating = product.metafields.reviews.rating.value
+    assign review_count = product.metafields.reviews.rating_count.value | default: 0 | plus: 0
+    assign schema_ends_object = false
+    assign schema_last_char = product_schema | slice: -1, 1
+    if schema_last_char == '}'
+      assign schema_ends_object = true
+    endif
+  -%}
   <script type="application/ld+json">
-    {{ product | structured_data }}
+    {%- if review_rating != blank and review_count > 0 and schema_ends_object -%}
+      {{ product_schema | remove_last: '}' -}}
+      ,"aggregateRating":{"@type":"AggregateRating","ratingValue":{{ review_rating.rating | append: '' | json }},"bestRating":{{ review_rating.scale_max | append: '' | json }},"worstRating":{{ review_rating.scale_min | append: '' | json }},"ratingCount":{{ review_count | json }}}}
+    {%- else -%}
+      {{ product_schema }}
+    {%- endif -%}
   </script>
 
   <meta
     property="og:price:amount"
-    content="{{ product.price | money_without_currency | strip_html }}"
+    content="{{ product.price | money_without_currency | strip_html | remove: ',' }}"
   >
   <meta
     property="og:price:currency"
     content="{{ cart.currency.iso_code }}"
+  >
+  <meta
+    property="product:price:amount"
+    content="{{ product.price | money_without_currency | strip_html | remove: ',' }}"
+  >
+  <meta
+    property="product:price:currency"
+    content="{{ cart.currency.iso_code }}"
+  >
+  <meta
+    property="product:availability"
+    content="{% if product.available %}in stock{% else %}out of stock{% endif %}"
+  >
+  <meta
+    property="og:availability"
+    content="{% if product.available %}instock{% else %}oos{% endif %}"
+  >
+  <meta
+    property="product:brand"
+    content="{{ product.vendor | default: shop.name | escape }}"
   >
 {%- endif -%}
 
@@ -84,6 +148,38 @@
   name="twitter:description"
   content="{{ og_description | escape }}"
 >
+{%- if share_image %}
+  <meta
+    name="twitter:image"
+    content="{{ share_url }}"
+  >
+{%- endif %}
+
+{%- liquid
+  comment
+    Pages that are for the shopper, not for search: their own cart, account,
+    wishlist and search results. "follow" keeps the links on them counted.
+    (Shopify's robots.txt already asks crawlers to skip /cart, /account and
+    /search; this also covers the wishlist and KwikPass account pages, and
+    any of these Google reaches through a link anyway.)
+  endcomment
+  assign no_index = false
+  if template.name == 'cart' or template.name == 'search' or template.name == 'gift_card' or template.directory == 'customers'
+    assign no_index = true
+  elsif template.name == 'page'
+    if template.suffix == 'wishlist' or page.handle == 'wishlist' or page.handle == 'kp-account'
+      assign no_index = true
+    endif
+  endif
+-%}
+{%- if no_index %}
+  <meta
+    name="robots"
+    content="noindex, follow"
+  >
+{%- endif %}
+
+{% render 'structured-data' %}
 
 <title>
   {{ page_title | strip | replace: '  ', ' ' }}

@@ -1,0 +1,117 @@
+{%- doc -%}
+  Machine-readable facts for search engines and AI assistants (schema.org
+  JSON-LD). Nothing here renders on the page. Rendered in <head> by
+  snippets/meta-tags, which also carries the product markup.
+
+  - Home page: who ZINARA is (Organization: name, logo, brand profiles from
+    theme settings > SEO & sharing) and the site search (WebSite).
+  - Blog posts: BlogPosting with author, dates, image and publisher.
+
+  Breadcrumbs and FAQs are written by their own sections (sections/breadcrumb,
+  sections/faq), from the same data they show, so the two never disagree.
+{%- enddoc -%}
+{%- liquid
+  assign site_url = request.origin | append: routes.root_url
+  assign site_url_size = site_url | size
+  if site_url_size > 1
+    assign site_url_last = site_url | slice: -1, 1
+    if site_url_last != '/'
+      assign site_url = site_url | append: '/'
+    endif
+  endif
+  assign org_id = site_url | append: '#organization'
+  comment
+    The theme's logo setting, else the one in Shopify admin > Settings >
+    Brand. With neither, the logo is left out rather than guessed.
+  endcomment
+  assign org_logo_image = settings.logo | default: shop.brand.logo
+  if org_logo_image
+    assign org_logo = org_logo_image | image_url: width: 600 | prepend: 'https:'
+  endif
+-%}
+
+{%- if request.page_type == 'index' -%}
+  {%- liquid
+    assign profile_lines = settings.seo_social_profiles | newline_to_br | split: '<br />'
+    assign profiles = ''
+    for line in profile_lines
+      assign profile = line | strip
+      if profile contains 'http'
+        assign profiles = profiles | append: profile | append: '|'
+      endif
+    endfor
+    assign profiles = profiles | split: '|'
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": {{ org_id | json }},
+          "name": {{ shop.name | json }},
+          "url": {{ site_url | json }}
+          {%- if org_logo -%}
+            ,"logo": {{ org_logo | json }}
+          {%- endif -%}
+          {%- if shop.description != blank -%}
+            ,"description": {{ shop.description | strip_html | strip | json }}
+          {%- endif -%}
+          {%- if profiles.size > 0 -%}
+            ,"sameAs": {{ profiles | json }}
+          {%- endif %}
+        },
+        {
+          "@type": "WebSite",
+          "@id": {{ site_url | append: '#website' | json }},
+          "name": {{ shop.name | json }},
+          "url": {{ site_url | json }},
+          "publisher": { "@id": {{ org_id | json }} },
+          "inLanguage": {{ request.locale.iso_code | json }},
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": {{ request.origin | append: routes.search_url | append: '?q={search_term_string}' | json }}
+            },
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
+    }
+  </script>
+{%- elsif request.page_type == 'article' and article -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "mainEntityOfPage": { "@type": "WebPage", "@id": {{ canonical_url | json }} },
+      "headline": {{ article.title | strip_html | truncate: 110, '' | json }},
+      "url": {{ canonical_url | json }}
+      {%- if article.excerpt_or_content != blank -%}
+        ,"description": {{ article.excerpt_or_content | strip_html | strip | truncatewords: 40, '' | json }}
+      {%- endif -%}
+      {%- if article.image -%}
+        ,"image": [{{ article.image | image_url: width: 1200 | prepend: 'https:' | json }}]
+      {%- endif -%}
+      ,"datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }}
+      ,"dateModified": {{ article.updated_at | default: article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }}
+      {%- if article.author != blank -%}
+        ,"author": { "@type": "Person", "name": {{ article.author | json }} }
+      {%- else -%}
+        ,"author": { "@type": "Organization", "name": {{ shop.name | json }}, "url": {{ site_url | json }} }
+      {%- endif -%}
+      ,"publisher": {
+        "@type": "Organization",
+        "name": {{ shop.name | json }},
+        "url": {{ site_url | json }}
+        {%- if org_logo -%}
+          ,"logo": { "@type": "ImageObject", "url": {{ org_logo | json }} }
+        {%- endif %}
+      }
+      {%- if blog -%}
+        ,"isPartOf": { "@type": "Blog", "name": {{ blog.title | json }}, "url": {{ request.origin | append: blog.url | json }} }
+      {%- endif %}
+    }
+  </script>
+{%- endif -%}

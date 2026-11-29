@@ -20,7 +20,6 @@
       );
 
       if (this.loop) this.buildLoop();
-      this.buildDots();
       // Mouse dragging is on for every carousel (touch scrolls natively);
       // `no-drag` opts one out.
       if (!this.hasAttribute('no-drag')) this.enableDrag();
@@ -37,12 +36,26 @@
       // Rebuild on real size changes, not just window resize: connectedCallback can
       // run before the section stylesheet has applied, and a track measured then
       // looks like it fits on one page, so the dots would never appear at all.
+      //
+      // The first build happens in the observer's first callback rather than
+      // here. That callback arrives after the browser has laid the page out
+      // and before it paints, so the dots are just as present on the first
+      // frame - but measuring here, mid-parse, forced an extra layout of
+      // everything above for each carousel on the page.
       if ('ResizeObserver' in window) {
-        this.resizeObserver = new ResizeObserver(() => this.scheduleRebuild());
+        let built = false;
+        this.resizeObserver = new ResizeObserver(() => {
+          if (!built) {
+            built = true;
+            this.buildDots();
+          }
+          this.scheduleRebuild();
+        });
         this.resizeObserver.observe(this.track);
         const first = this.track.firstElementChild;
         if (first) this.resizeObserver.observe(first);
       } else {
+        this.buildDots();
         window.addEventListener('resize', () => this.buildDots());
       }
     }

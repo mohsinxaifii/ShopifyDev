@@ -300,7 +300,7 @@
                 {{
                   media.preview_image
                   | image_url: width: 266
-                  | image_tag: loading: 'lazy', widths: '133,266', sizes: '133px', alt: ''
+                  | image_tag: loading: 'lazy', widths: '133,266', sizes: '133px', alt: media.alt
                 }}
                 {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
                   <span class="pdp_gallery_thumbs_track_item_play" aria-hidden="true">

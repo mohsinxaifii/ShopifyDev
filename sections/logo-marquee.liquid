@@ -22,7 +22,7 @@
               style="--logo-marquee-logo-height: {{ block.settings.height }}px;"
             >
               {%- if block.settings.image -%}
-                {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy', alt: '' }}
+                {{ block.settings.image | image_url: width: 600 | image_tag: loading: 'lazy', alt: block.settings.image.alt }}
               {%- endif -%}
             </span>
           {%- endfor -%}

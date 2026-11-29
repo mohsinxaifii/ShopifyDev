@@ -31,7 +31,7 @@
                       {{
                         block.settings.cover_image
                         | image_url: width: 600
-                        | image_tag: loading: 'lazy', widths: '300,450,600', sizes: '282px', alt: ''
+                        | image_tag: loading: 'lazy', widths: '300,450,600', sizes: '282px', alt: block.settings.cover_image.alt
                       }}
                     </span>
                   {%- endif -%}
@@ -41,7 +41,7 @@
                       class="video-showcase_wrapper_track_item_video"
                       data-video
                       src="{{ block.settings.video_url }}#t=0.1"
-                      preload="metadata"
+                      preload="none"
                       muted
                       playsinline
                       disableremoteplayback

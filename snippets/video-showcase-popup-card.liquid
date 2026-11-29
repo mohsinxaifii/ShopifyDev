@@ -15,6 +15,8 @@
 <article class="video-showcase-popup_shop_card">
   <a href="{{ item.url }}" class="video-showcase-popup_shop_card_media" tabindex="-1">
     {%- if item.featured_image -%}
+      {%- comment -%} Assigned first: inside image_tag's arguments a "| default" filters the whole tag, not the alt. {%- endcomment -%}
+      {%- assign item_image_alt = item.featured_image.alt | default: item.title -%}
       {{
         item.featured_image
         | image_url: width: 480
@@ -22,7 +24,7 @@
           loading: 'lazy',
           widths: '160,240,320,480',
           sizes: '160px',
-          alt: item.featured_image.alt | default: item.title
+          alt: item_image_alt
       }}
     {%- endif -%}
   </a>

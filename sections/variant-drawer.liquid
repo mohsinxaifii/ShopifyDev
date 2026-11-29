@@ -114,7 +114,7 @@
       {%- comment -%} Filled from Judge.me by judgeme.js; stays hidden until it has reviews. {%- endcomment -%}
       <judgeme-rating data-handle="{{ product.handle }}" hidden>
         <span class="product-card_media_rating">
-          {{ 'icon-star.svg' | inline_asset_content }}
+          {% render 'icon-ref', name: 'icon-star' %}
           <span class="product-card_media_rating_value" data-judgeme-value></span>
         </span>
       </judgeme-rating>
@@ -130,7 +130,7 @@
       <span class="variant-drawer_panel_body_card_delivery" data-delivery data-delivery-state="{{ delivery_state }}">
         <span class="product-card_delivery product-card_delivery--znow" data-delivery-for="in-stock" data-znow-only>
           <span class="product-card_delivery_znow">
-            {{- 'icon-znow.svg' | inline_asset_content -}}
+            {%- render 'icon-ref', name: 'icon-znow' -%}
             <span data-znow-when="today">Get it today</span>
             <span data-znow-when="tomorrow">Get it tomorrow</span>
           </span>

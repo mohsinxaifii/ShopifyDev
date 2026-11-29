@@ -48,7 +48,7 @@
               {%- comment -%} Figma 8470:67951 {%- endcomment -%}
               {%- capture znow_content -%}
                 <span class="announcement-bar_znow_logo">
-                  {{- 'icon-znow.svg' | inline_asset_content -}}
+                  {%- render 'icon-ref', name: 'icon-znow' -%}
                   <span>Now</span>
                 </span>
                 <span class="announcement-bar_znow_divider" aria-hidden="true">

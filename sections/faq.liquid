@@ -45,6 +45,51 @@
   </section>
 
   <script src="{{ 'faq.js' | asset_url }}" defer="defer"></script>
+
+  {%- comment -%}
+    The questions above for search engines and AI assistants (FAQPage). Only
+    where this FAQ is the page's own - the home page, About us and Own design.
+    Every product shares one FAQ, as does every collection and most pages,
+    and Google asks for a repeated FAQ to be marked up once, not on each page
+    it appears on. Built from the same blocks, so it always matches the page.
+  {%- endcomment -%}
+  {%- liquid
+    assign faq_schema = false
+    if template.name == 'index'
+      assign faq_schema = true
+    elsif template.name == 'page'
+      if template.suffix == 'about-us' or template.suffix == 'own-design'
+        assign faq_schema = true
+      endif
+    endif
+  -%}
+  {%- if faq_schema -%}
+    {%- liquid
+      assign faq_items = ''
+      for block in section.blocks
+        assign faq_question = block.settings.question | strip_html | strip
+        assign faq_answer = block.settings.answer | strip_html | strip
+        if faq_question != blank and faq_answer != blank
+          capture faq_item
+            unless faq_items == blank
+              echo ','
+            endunless
+            echo '{"@type":"Question","name":'
+            echo faq_question | json
+            echo ',"acceptedAnswer":{"@type":"Answer","text":'
+            echo faq_answer | json
+            echo '}}'
+          endcapture
+          assign faq_items = faq_items | append: faq_item
+        endif
+      endfor
+    -%}
+    {%- if faq_items != blank -%}
+      <script type="application/ld+json">
+        {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{{ faq_items }}]}
+      </script>
+    {%- endif -%}
+  {%- endif -%}
 {%- endif -%}
 
 {% schema %}

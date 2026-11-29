@@ -1,0 +1,24 @@
+{%- doc -%}
+  An icon from assets/, drawn from the page's single copy in snippets/icon-sprite
+  when it is one of the icons kept there, else inlined as before. The <svg> tag
+  is the asset file's own, attribute for attribute, so size, color and layout
+  are unchanged - only the paths inside come from the sprite.
+
+  Not for markup that leaves the page (KwikCart's shadow root, strings handed to
+  JS): a <use> there cannot reach the sprite. Those keep inline_asset_content.
+
+  @param {string} name - asset name without .svg, e.g. 'icon-star'
+{%- enddoc -%}
+{%- liquid
+  assign sprite_icons = 'icon-star,icon-heart,icon-heart-fill,icon-znow,icon-seal-check,icon-seal-percent,icon-x-circle' | split: ','
+  assign icon_svg = name | append: '.svg' | inline_asset_content
+-%}
+{%- if sprite_icons contains name -%}
+  {%- liquid
+    assign icon_open = icon_svg | strip | split: '>' | first | append: '>'
+    assign icon_use = '<use href="#zi-' | append: name | append: '"></use></svg>'
+  -%}
+  {{- icon_open | append: icon_use -}}
+{%- else -%}
+  {{- icon_svg -}}
+{%- endif -%}

@@ -74,7 +74,7 @@
                 title="{{ i }} star{% if i > 1 %}s{% endif %}"
               >
                 <span class="visually-hidden">{{ i }} star{% if i > 1 %}s{% endif %}</span>
-                {{- 'icon-star.svg' | inline_asset_content -}}
+                {%- render 'icon-ref', name: 'icon-star' -%}
               </label>
             {%- endfor -%}
           </div>

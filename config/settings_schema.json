@@ -487,5 +487,33 @@
         "default": "1 PM"
       }
     ]
+  },
+  {
+    "name": "SEO & sharing",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Read by search engines, AI assistants and link previews (WhatsApp, Facebook, Pinterest). Nothing here shows on the page."
+      },
+      {
+        "type": "text",
+        "id": "seo_home_heading",
+        "label": "Home page main heading (H1)",
+        "info": "Leave empty to use the home page title from Online Store > Preferences."
+      },
+      {
+        "type": "image_picker",
+        "id": "seo_share_image",
+        "label": "Fallback share image",
+        "info": "Used for link previews on pages that have no image of their own. 1200 x 630 px works best."
+      },
+      {
+        "type": "textarea",
+        "id": "seo_social_profiles",
+        "label": "Brand profiles",
+        "default": "https://www.instagram.com/heyzinara/\nhttps://www.facebook.com/profile.php?id=61565232117218",
+        "info": "One link per line: Instagram, Facebook, YouTube, Google Business Profile, marketplace stores. Tells search engines these accounts are ZINARA."
+      }
+    ]
   }
 ]

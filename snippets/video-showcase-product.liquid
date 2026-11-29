@@ -35,6 +35,8 @@
   >
     <span class="video-showcase_wrapper_track_item_product_media">
       {%- if product.featured_image -%}
+        {%- comment -%} Assigned first: inside image_tag's arguments a "| default" filters the whole tag, not the alt. {%- endcomment -%}
+        {%- assign product_image_alt = product.featured_image.alt | default: product.title -%}
         {{
           product.featured_image
           | image_url: width: 168
@@ -42,7 +44,7 @@
             loading: 'lazy',
             widths: '56,84,112,168',
             sizes: '56px',
-            alt: product.featured_image.alt | default: product.title
+            alt: product_image_alt
         }}
       {%- endif -%}
     </span>
