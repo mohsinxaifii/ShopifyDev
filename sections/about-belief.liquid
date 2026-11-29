@@ -6,12 +6,12 @@
       <div class="about-belief_wrapper_row_media" data-animate aria-hidden="true">
         <span class="about-belief_wrapper_row_media_front">
           {%- if section.settings.image_front -%}
-            {{ section.settings.image_front | image_url: width: 440 | image_tag: loading: 'lazy', alt: '' }}
+            {{ section.settings.image_front | image_url: width: 440 | image_tag: loading: 'lazy', alt: section.settings.image_front.alt }}
           {%- endif -%}
         </span>
         <span class="about-belief_wrapper_row_media_back">
           {%- if section.settings.image_back -%}
-            {{ section.settings.image_back | image_url: width: 562 | image_tag: loading: 'lazy', alt: '' }}
+            {{ section.settings.image_back | image_url: width: 562 | image_tag: loading: 'lazy', alt: section.settings.image_back.alt }}
           {%- endif -%}
         </span>
       </div>

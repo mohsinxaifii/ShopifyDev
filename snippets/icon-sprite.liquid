@@ -1,0 +1,35 @@
+{%- doc -%}
+  One copy of each icon that a page repeats dozens of times (a star and two
+  hearts on every product card, the ZNow mark on every slide, the PDP's seals).
+  Each copy on the page is then just its own <svg> tag around a <use> pointing
+  here (snippets/icon-ref) - the same pixels, without the same paths written out
+  a hundred times. On the home page that was ~380 KB of the 1.3 MB of HTML.
+
+  Each icon is kept as a plain <g>, not a <symbol>: a <use> of a <g> draws it in
+  the referencing <svg>'s own coordinates, exactly as the inline paths were,
+  and inherits fill / stroke / color from that <svg>, so every CSS rule on the
+  icon still applies. Zero-sized but not display:none, which some browsers
+  treat as "nothing to draw".
+
+  Rendered once, first in <body> (layout/theme.liquid), so it is there for HTML
+  added later too - section re-renders, the variant drawer, Judge.me templates.
+  The list must stay the same as the one in snippets/icon-ref.
+{%- enddoc -%}
+{%- assign sprite_icons = 'icon-star,icon-heart,icon-heart-fill,icon-znow,icon-seal-check,icon-seal-percent,icon-x-circle' | split: ',' -%}
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+  focusable="false"
+  style="position: absolute; width: 0; height: 0; overflow: hidden;"
+>
+  <defs>
+    {%- for icon_name in sprite_icons -%}
+      {%- liquid
+        assign icon_svg = icon_name | append: '.svg' | inline_asset_content | strip
+        assign icon_open = icon_svg | split: '>' | first | append: '>'
+        assign icon_inner = icon_svg | remove_first: icon_open | remove_last: '</svg>'
+      -%}
+      <g id="zi-{{ icon_name }}">{{ icon_inner }}</g>
+    {%- endfor -%}
+  </defs>
+</svg>

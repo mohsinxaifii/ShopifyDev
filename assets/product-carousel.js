@@ -29,16 +29,28 @@
       // The tab chips scroll sideways on phones; same gesture for a mouse.
       window.zinaraDragScroll?.(this.querySelector('.product-carousel_wrapper_controls'));
 
-      this.buildDots();
-
       // Rebuild on real size changes, not just window resize: connectedCallback
       // can run before the section stylesheet has applied, and a track measured
       // then looks like it fits on one page, so no dots would appear at all.
-      if ('ResizeObserver' in window) {
-        this.resizeObserver = new ResizeObserver(() => this.scheduleRebuild());
-        if (this.activePanel) this.resizeObserver.observe(this.activePanel);
+      //
+      // The first build happens in the observer's first callback rather than
+      // here. That callback arrives after the browser has laid the page out
+      // and before it paints, so the dots and arrows are just as present on the
+      // first frame - but measuring here, mid-parse, forced an extra layout of
+      // everything above for each carousel on the page.
+      if ('ResizeObserver' in window && this.activePanel) {
+        let built = false;
+        this.resizeObserver = new ResizeObserver(() => {
+          if (!built) {
+            built = true;
+            this.buildDots();
+          }
+          this.scheduleRebuild();
+        });
+        this.resizeObserver.observe(this.activePanel);
       } else {
-        window.addEventListener('resize', () => this.buildDots());
+        this.buildDots();
+        if (!('ResizeObserver' in window)) window.addEventListener('resize', () => this.buildDots());
       }
     }
 

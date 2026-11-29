@@ -115,10 +115,23 @@
     {%- endcomment -%}
     {% render 'location' %}
 
+    {% # The one copy of each much-repeated icon (snippets/icon-ref draws from it) %}
+    {% render 'icon-sprite' %}
+
     {% # The ZNow collection's arrival animation - before anything paints %}
     {% render 'znow-loader' %}
 
     {% sections 'header-group' %}
+
+    {%- comment -%}
+      The home page's main heading. Its sections all open with images or
+      section titles (h2), so without this the page had no H1 for search
+      engines and screen readers. Kept off-screen like the collection page's
+      (sections/collection); theme settings > SEO & sharing sets the wording.
+    {%- endcomment -%}
+    {%- if request.page_type == 'index' -%}
+      <h1 class="visually-hidden">{{ settings.seo_home_heading | default: page_title | strip_html | escape }}</h1>
+    {%- endif -%}
 
     {{ content_for_layout }}
 
@@ -195,12 +208,14 @@
     <script src="{{ 'variant-drawer.js' | asset_url }}" defer="defer"></script>
 
     {% comment %}
-      Animation engine. animations.js waits for these and falls back to showing
-      everything outright if the CDN is blocked, so the order matters but the
-      arrival does not.
+      Animation engine: GSAP 3.12.5 and ScrollTrigger, byte for byte the
+      cdnjs builds, served from the theme's own assets so the page needs no
+      extra connection to another CDN. animations.js waits for these and falls
+      back to showing everything outright if they fail to load, so the order
+      matters but the arrival does not.
     {% endcomment %}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer="defer"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer="defer"></script>
+    <script src="{{ 'gsap.min.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'gsap-scrolltrigger.min.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'animations.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'wishlist.js' | asset_url }}" defer="defer"></script>
 

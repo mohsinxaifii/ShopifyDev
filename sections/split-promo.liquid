@@ -39,18 +39,18 @@
       {%- endcomment -%}
       {%- if section.settings.right_image_mobile -%}
         <span class="split-promo_right_card_mobile-image">
-          {{ section.settings.right_image_mobile | image_url: width: 648 | image_tag: loading: 'lazy', alt: '' }}
+          {{ section.settings.right_image_mobile | image_url: width: 648 | image_tag: loading: 'lazy', alt: section.settings.right_image_mobile.alt }}
         </span>
       {%- endif -%}
       <div class="split-promo_right_card_images">
         {%- if section.settings.right_image_1 -%}
           <span class="split-promo_right_card_images_img split-promo_right_card_images_img--back">
-            {{ section.settings.right_image_1 | image_url: width: 300 | image_tag: loading: 'lazy', alt: '' }}
+            {{ section.settings.right_image_1 | image_url: width: 300 | image_tag: loading: 'lazy', alt: section.settings.right_image_1.alt }}
           </span>
         {%- endif -%}
         {%- if section.settings.right_image_2 -%}
           <span class="split-promo_right_card_images_img split-promo_right_card_images_img--front">
-            {{ section.settings.right_image_2 | image_url: width: 300 | image_tag: loading: 'lazy', alt: '' }}
+            {{ section.settings.right_image_2 | image_url: width: 300 | image_tag: loading: 'lazy', alt: section.settings.right_image_2.alt }}
           </span>
         {%- endif -%}
       </div>

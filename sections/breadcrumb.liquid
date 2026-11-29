@@ -142,6 +142,76 @@
   </ol>
 </nav>
 
+{%- comment -%}
+  The same trail for search engines (BreadcrumbList), so Google can show
+  "zinara.in > Rings > Daily Wear" under the result instead of the bare URL.
+  Built from the exact rungs drawn above. The article template carries two
+  copies of this section (desktop / mobile); only one writes the markup.
+  A rung with no page of its own is left out - each one needs a URL.
+{%- endcomment -%}
+{%- if section.settings.show_on != 'mobile' -%}
+  {%- liquid
+    assign crumb_position = 1
+    capture crumb_items
+      echo '{"@type":"ListItem","position":1,"name":'
+      echo section.settings.home_label | default: shop.name | strip_html | strip | json
+      echo ',"item":'
+      echo request.origin | append: routes.root_url | json
+      echo '}'
+    endcapture
+    if catalog_path.size > 0
+      for node_handle in catalog_path
+        assign crumb_node = metaobjects[catalog_types[forloop.index0]][node_handle]
+        if product == blank and forloop.last
+          break
+        endif
+        assign crumb_url = crumb_node.collection.value.url
+        if crumb_url != blank
+          assign crumb_position = crumb_position | plus: 1
+          capture crumb_item
+            echo ',{"@type":"ListItem","position":'
+            echo crumb_position
+            echo ',"name":'
+            echo crumb_node.name.value | strip_html | strip | json
+            echo ',"item":'
+            echo request.origin | append: crumb_url | json
+            echo '}'
+          endcapture
+          assign crumb_items = crumb_items | append: crumb_item
+        endif
+      endfor
+    elsif parent != blank and parent.url != blank
+      assign crumb_position = crumb_position | plus: 1
+      capture crumb_item
+        echo ',{"@type":"ListItem","position":'
+        echo crumb_position
+        echo ',"name":'
+        echo parent.title | strip_html | strip | json
+        echo ',"item":'
+        echo request.origin | append: parent.url | json
+        echo '}'
+      endcapture
+      assign crumb_items = crumb_items | append: crumb_item
+    endif
+    assign crumb_position = crumb_position | plus: 1
+    capture crumb_item
+      echo ',{"@type":"ListItem","position":'
+      echo crumb_position
+      echo ',"name":'
+      echo current | strip_html | strip | json
+      echo ',"item":'
+      echo canonical_url | json
+      echo '}'
+    endcapture
+    assign crumb_items = crumb_items | append: crumb_item
+  -%}
+  {%- if current != blank -%}
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{{ crumb_items }}]}
+    </script>
+  {%- endif -%}
+{%- endif -%}
+
 {% schema %}
 {
   "name": "Breadcrumb",

@@ -10,5 +10,5 @@
 {%- if image != blank -%}
   {{ image | image_url: width: 96 | image_tag: loading: 'lazy', alt: '', class: 'pdp-icon-image' }}
 {%- elsif name != blank and name != 'none' -%}
-  {{ name | append: '.svg' | inline_asset_content }}
+  {% render 'icon-ref', name: name %}
 {%- endif -%}

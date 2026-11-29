@@ -133,6 +133,8 @@
                   {%- endcomment -%}
                   <span class="know-your-jewellery_wrapper_grid_diamonds_flip_card_face know-your-jewellery_wrapper_grid_diamonds_flip_card_face--fact">
                     {%- if block.settings.fact_image -%}
+                      {%- comment -%} Assigned first: inside image_tag's arguments a "| default" filters the whole tag, not the alt. {%- endcomment -%}
+                      {%- assign fact_alt = block.settings.fact_alt | default: block.settings.fact_image.alt -%}
                       {{
                         block.settings.fact_image
                         | image_url: width: 1080
@@ -140,7 +142,7 @@
                           loading: 'lazy',
                           widths: '361,722,1080',
                           sizes: '(max-width: 749px) calc(100vw - 32px), 361px',
-                          alt: block.settings.fact_alt,
+                          alt: fact_alt,
                           class: 'know-your-jewellery_wrapper_grid_diamonds_flip_card_face_image'
                       }}
                     {%- else -%}

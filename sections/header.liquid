@@ -24,6 +24,7 @@
       <a
         href="{{ routes.root_url }}"
         class="header_wrapper_brand_logo"
+        aria-label="{{ shop.name | escape }}"
         data-analytics="nav_icon_click"
         data-analytics-icon-name="logo"
       >
@@ -77,7 +78,7 @@
         data-analytics-icon-name="wishlist"
         aria-label="{{ 'accessibility.wishlist' | t }}"
       >
-        {{ 'icon-heart.svg' | inline_asset_content }}
+        {% render 'icon-ref', name: 'icon-heart' %}
         {%- comment -%}
           The wishlist lives in the browser, so the count is filled in and kept
           current by wishlist.js rather than rendered here.

@@ -147,7 +147,9 @@
                     name - "visa", "amazon" - which names the logo well enough.
                   {%- endcomment -%}
                   {%- assign logo_name = block.settings.image.src | split: '/' | last | split: '?' | first | split: '.' | first | replace: '-', ' ' | replace: '_', ' ' -%}
-                  {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy', alt: block.settings.image.alt | default: logo_name }}
+                  {%- comment -%} Assigned first: inside image_tag's arguments a "| default" filters the whole tag, not the alt. {%- endcomment -%}
+                  {%- assign logo_alt = block.settings.image.alt | default: logo_name -%}
+                  {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy', alt: logo_alt }}
                 {%- endif -%}
               </a>
             {%- endif -%}
@@ -174,7 +176,9 @@
                     name - "visa", "amazon" - which names the logo well enough.
                   {%- endcomment -%}
                   {%- assign logo_name = block.settings.image.src | split: '/' | last | split: '?' | first | split: '.' | first | replace: '-', ' ' | replace: '_', ' ' -%}
-                  {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy', alt: block.settings.image.alt | default: logo_name }}
+                  {%- comment -%} Assigned first: inside image_tag's arguments a "| default" filters the whole tag, not the alt. {%- endcomment -%}
+                  {%- assign logo_alt = block.settings.image.alt | default: logo_name -%}
+                  {{ block.settings.image | image_url: width: 400 | image_tag: loading: 'lazy', alt: logo_alt }}
                 {%- endif -%}
               </span>
             {%- endfor -%}

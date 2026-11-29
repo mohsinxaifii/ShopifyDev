@@ -111,6 +111,8 @@
           <div class="pdp-diff_certs_track" data-track>
             {%- for slide in slides -%}
               {%- if slide.settings.image != blank -%}
+                {%- comment -%} Assigned first: inside image_tag's arguments a "| default" filters the whole tag, not the alt. {%- endcomment -%}
+                {%- assign cert_alt = slide.settings.alt | default: 'Diamond certificate' -%}
                 <span class="pdp-diff_certs_track_item" {{ slide.shopify_attributes }}>
                   {{
                     slide.settings.image
@@ -119,7 +121,7 @@
                       loading: 'lazy',
                       widths: '328,656',
                       sizes: '328px',
-                      alt: slide.settings.alt | default: 'Diamond certificate'
+                      alt: cert_alt
                   }}
                 </span>
               {%- endif -%}

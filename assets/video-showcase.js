@@ -18,7 +18,10 @@ class VideoShowcase extends HTMLElement {
     if (this.count === 0) return;
 
     this.fallbackDuration = (parseFloat(this.dataset.fallbackDuration) || 6) * 1000;
-    this.isVisible = true;
+    // Off screen until the observer says otherwise, so a carousel further down
+    // the page does not download its clips on arrival (see startSlide). With
+    // no IntersectionObserver there is nothing to say otherwise, so it plays.
+    this.isVisible = !('IntersectionObserver' in window);
     this.isPaused = false;
 
     this.buildLoop();
@@ -34,6 +37,7 @@ class VideoShowcase extends HTMLElement {
     this.bindProductCards();
     this.initPopup();
     this.observeVisibility();
+    this.primeWhenNear();
 
     // Wait for layout to settle (fonts/images) before trusting the measurement.
     requestAnimationFrame(() => {
@@ -87,6 +91,7 @@ class VideoShowcase extends HTMLElement {
     this.detachVideo();
     this.resizeObserver?.disconnect();
     this.intersectionObserver?.disconnect();
+    this.nearObserver?.disconnect();
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
   }
 
@@ -253,6 +258,46 @@ class VideoShowcase extends HTMLElement {
     );
   }
 
+  /* The cards' clips ship preload="none" (sections/video-showcase), so a
+     carousel further down the page costs nothing on arrival - it used to fetch
+     every card's clip, clones included, while the page itself was still
+     loading. Each card then asks for what it always did - enough to show its
+     first frame - as soon as the page has finished loading, or sooner
+     if the shopper scrolls to within a screen of it, so the cards still show
+     their frames by the time they come into view. */
+  primeWhenNear() {
+    let primed = false;
+    const prime = () => {
+      if (primed) return;
+      primed = true;
+      this.nearObserver?.disconnect();
+      this.nearObserver = null;
+      this.track.querySelectorAll('video[data-video]').forEach((video) => {
+        if (video.preload !== 'none') return;
+        video.preload = 'metadata';
+        if (video.readyState === 0 && video.networkState !== HTMLMediaElement.NETWORK_LOADING) {
+          video.load();
+        }
+      });
+    };
+
+    if (!('IntersectionObserver' in window)) {
+      prime();
+      return;
+    }
+    this.nearObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) prime();
+      },
+      { rootMargin: '100% 0px' },
+    );
+    this.nearObserver.observe(this);
+
+    const afterLoad = () => window.setTimeout(prime, 0);
+    if (document.readyState === 'complete') afterLoad();
+    else window.addEventListener('load', afterLoad, { once: true });
+  }
+
   observeVisibility() {
     if (!('IntersectionObserver' in window)) return;
     this.intersectionObserver = new IntersectionObserver(
@@ -388,13 +433,23 @@ class VideoShowcase extends HTMLElement {
     this.currentSlide = slide;
     this.progressBar = slide.querySelector('[data-progress]');
     this.setProgress(0);
-    this.primeNeighbour(index);
 
     const video = slide.querySelector('video');
     if (!video) {
+      this.pendingStart = null;
+      this.primeNeighbour(index);
       this.startFallbackTimer();
       return;
     }
+
+    // Not on screen yet: nothing is fetched beyond the metadata already asked
+    // for, and resumeCurrent() starts this slide properly once it is in view.
+    if (!this.isVisible || document.hidden) {
+      this.pendingStart = index;
+      return;
+    }
+    this.pendingStart = null;
+    this.primeNeighbour(index);
 
     this.currentVideo = video;
     video.muted = true;
@@ -447,6 +502,15 @@ class VideoShowcase extends HTMLElement {
   togglePlayback() {
     if (!this.currentSlide) return;
 
+    // A tap on a slide that has been waiting to come into view starts it: the
+    // shopper can see it, whatever the observer last reported.
+    if (this.pendingStart != null) {
+      this.isVisible = true;
+      this.isPaused = false;
+      this.startSlide(this.pendingStart);
+      return;
+    }
+
     if (this.isPaused) {
       this.isPaused = false;
       this.currentSlide.classList.remove('is-paused');
@@ -472,6 +536,10 @@ class VideoShowcase extends HTMLElement {
   resumeCurrent() {
     if (this.popupOpen) return;
     if (this.isPaused || !this.isVisible || document.hidden || !this.currentSlide) return;
+    if (this.pendingStart != null) {
+      this.startSlide(this.pendingStart);
+      return;
+    }
     if (this.currentVideo) {
       this.currentVideo.play().catch(() => {});
     } else {

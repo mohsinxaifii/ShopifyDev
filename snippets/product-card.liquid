@@ -76,7 +76,9 @@
     assign media_widths = '266,360,533,720,940,1080'
     assign media_src_width = 1080
   else
-    assign media_sizes = '240px'
+    # The carousel card is 240px at most, and 168px on phones
+    # (product-carousel.css, article.css), so phones pick a file for 168px.
+    assign media_sizes = '(max-width: 749px) 168px, 240px'
     assign media_widths = '240,360,480'
     assign media_src_width = 540
   endif
@@ -132,7 +134,7 @@
     {%- comment -%} Filled from Judge.me by judgeme.js; stays hidden until it has reviews. {%- endcomment -%}
     <judgeme-rating data-handle="{{ product.handle }}" hidden>
       <span class="product-card_media_rating">
-        {{ 'icon-star.svg' | inline_asset_content }}
+        {% render 'icon-ref', name: 'icon-star' %}
         <span class="product-card_media_rating_value" data-judgeme-value></span>
       </span>
     </judgeme-rating>
@@ -147,7 +149,7 @@
     {%- when 'in-stock' -%}
       <span class="product-card_delivery product-card_delivery--znow" data-znow-only>
         <span class="product-card_delivery_znow">
-          {{- 'icon-znow.svg' | inline_asset_content -}}
+          {%- render 'icon-ref', name: 'icon-znow' -%}
           <span data-znow-when="today">Get it today</span>
           <span data-znow-when="tomorrow">Get it tomorrow</span>
         </span>

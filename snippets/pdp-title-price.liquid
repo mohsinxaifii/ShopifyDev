@@ -20,7 +20,7 @@
     {%- comment -%} Average from Judge.me (judgeme.js). {%- endcomment -%}
     <judgeme-rating data-handle="{{ product.handle }}" hidden>
       <a href="#pdp-reviews" class="pdp_headline_top_rating">
-        {{ 'icon-star.svg' | inline_asset_content }}
+        {% render 'icon-ref', name: 'icon-star' %}
         <span data-judgeme-value></span>
       </a>
     </judgeme-rating>
