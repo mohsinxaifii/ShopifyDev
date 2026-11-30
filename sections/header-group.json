@@ -16,16 +16,10 @@
       "blocks": {
         "message_3Mt9UH": {
           "type": "message",
+          "disabled": true,
           "settings": {
             "text": "Black Friday Sale Live | <strong>FLAT 40% OFF</strong>",
             "link": "shopify://collections/black-friday-sale"
-          }
-        },
-        "znow": {
-          "type": "znow",
-          "settings": {
-            "text": "Same day delivery in Delhi NCR",
-            "link": "shopify://collections/znow"
           }
         },
         "message-1": {
@@ -33,6 +27,13 @@
           "settings": {
             "text": "Sign up to avail <strong>10% OFF</strong> on your first order!",
             "link": ""
+          }
+        },
+        "znow": {
+          "type": "znow",
+          "settings": {
+            "text": "Same day delivery in Delhi NCR",
+            "link": "shopify://collections/znow"
           }
         },
         "message_RXiUML": {
@@ -46,8 +47,8 @@
       },
       "block_order": [
         "message_3Mt9UH",
-        "znow",
         "message-1",
+        "znow",
         "message_RXiUML"
       ],
       "settings": {
